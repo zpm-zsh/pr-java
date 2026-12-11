@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "plugin": "zpm-zsh/pr-java",
+  "name": "Java",
+  "description": "Java version, shown inside a project with a pom.xml, build.gradle or build.gradle.kts.",
+  "target": "segment",
+  "variable": "pr_java",
+  "async": true,
+  "requires": {
+    "plugins": [
+      "zpm-zsh/colors",
+      "zpm-zsh/helpers"
+    ],
+    "commands": [
+      "java"
+    ]
+  },
+  "settings": {
+    "PR_JAVA_SYMBOL": {
+      "type": "string",
+      "default": "󰬷",
+      "description": "Symbol before the Java version."
+    }
+  },
+  "variants": [
+    {
+      "id": "version",
+      "description": "Inside a Maven or Gradle project: symbol and version in red.",
+      "when": {
+        "projects": "java"
+      },
+      "sample": [
+        {
+          "text": "{PR_JAVA_SYMBOL} ",
+          "style": [
+            "red",
+            "bold"
+          ]
+        },
+        {
+          "text": "21.0.1",
+          "style": [
+            "red",
+            "bold"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hidden",
+      "description": "Not in a Maven or Gradle project, or java is missing.",
+      "sample": []
+    }
+  ]
+}

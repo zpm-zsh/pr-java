@@ -5,10 +5,7 @@
 
 : ${PR_JAVA_SYMBOL:='󰬷'}
 
-if (( $+functions[zpm] )); then
-  zpm load zpm-zsh/colors
-  zpm load zpm-zsh/helpers
-fi
+if (( $+functions[zpm] )); then zpm load zpm-zsh/colors; fi
 
 typeset -g pr_java=''
 typeset -g _pr_java_key=''
@@ -18,10 +15,19 @@ function _pr_java() {
   pr_java=''
 
   (( $+commands[java] )) || return 0
-  is-recursive-exist pom.xml build.gradle build.gradle.kts || return 0
+  # Project root: nearest directory up the tree holding a marker file.
+  local root=$PWD found='' m
+  while true; do
+    for m in pom.xml build.gradle build.gradle.kts; do
+      [[ -e $root/$m ]] && { found=1; break 2 }
+    done
+    [[ $root == / ]] && break
+    root=${root:h}
+  done
+  [[ -n $found ]] || return 0
 
-  # The version is looked up again only when the directory or the java binary changes.
-  local key="$PWD|${commands[java]}"
+  # The version is looked up again only when the project root or the java binary changes.
+  local key="$root|${commands[java]}"
   if [[ $key != "$_pr_java_key" ]]; then
     local first
     first=${"$(command java -version 2>&1)"%%$'\n'*}
